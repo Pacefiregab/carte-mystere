@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161c">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Carte Mystère</title>
+</head>
+<body>
+<!-- Onglet ouvert pendant le toucher, pour ne pas être bloqué. Il part vers Deezer après le compte à rebours. -->
+<div id="compte" role="alertdialog" aria-labelledby="consigne">
+  <p id="consigne">Retourne ton téléphone</p>
+  <strong id="secondes"></strong>
+  <button id="annuler">Annuler</button>
+</div>
+<script>
+'use strict';
+const p = new URLSearchParams(location.search), id = p.get('id');
+let reste = p.has('direct') ? 0 : 5, minuterie;
+document.getElementById('annuler').onclick = () => { clearTimeout(minuterie); window.close(); };
+function etape() {
+  document.getElementById('secondes').textContent = reste || '';
+  if (reste-- > 0) { minuterie = setTimeout(etape, 1000); return; }
+  document.getElementById('consigne').textContent = 'Ouverture de Deezer…';
+  document.getElementById('annuler').textContent = 'Fermer cet onglet';
+  // Si l'appli s'est ouverte, cet onglet ne sert plus à rien au retour.
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) window.close(); });
+  location.replace(`https://www.deezer.com/track/${id}`);
+}
+if (/^\d+$/.test(id ?? '')) etape(); else location.replace('./');
+</script>
+</body>
+</html>

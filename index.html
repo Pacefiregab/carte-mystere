@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Scanne une carte et écoute le morceau sans voir le titre.">
+<meta name="theme-color" content="#14161c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Carte Mystère">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Carte Mystère</title>
+</head>
+<body>
+<main>
+  <section id="accueil">
+    <div class="disque" aria-hidden="true">?</div>
+    <h1>Carte Mystère</h1>
+    <p>Scanne une carte, écoute, devine.</p>
+    <button class="principal geant" data-action="scanner">Scanner</button>
+    <button class="lien" data-action="saisir">Saisir le numéro</button>
+  </section>
+
+  <section id="scan" hidden>
+    <h1>Vise le QR code</h1>
+    <video id="video" playsinline muted></video>
+    <p class="message" id="messageScan" role="status"></p>
+    <button class="principal" id="relancer" data-action="scanner" hidden>Réessayer</button>
+    <button data-action="accueil">Annuler</button>
+    <button class="lien" data-action="saisir">Saisir le numéro</button>
+  </section>
+
+  <section id="saisie" hidden>
+    <h1>Numéro de la carte</h1>
+    <p class="message" id="messageSaisie" role="status"></p>
+    <form id="formulaire" novalidate>
+      <label for="numero">De 1 à 420</label>
+      <input id="numero" inputmode="numeric" autocomplete="off" maxlength="5">
+      <button class="principal">Écouter</button>
+    </form>
+    <button data-action="scanner">Scanner une carte</button>
+    <button class="lien" data-action="accueil">Annuler</button>
+  </section>
+
+  <section id="ecoute" hidden>
+    <button class="principal geant" id="suivanteHaut" data-action="scanner" hidden>Carte suivante</button>
+    <h1 id="carte" tabindex="-1"></h1>
+    <div class="disque" id="disque" aria-hidden="true">?</div>
+    <div id="reponse"></div>
+    <p class="message" id="messageEcoute" role="status"></p>
+    <button class="principal" id="reessayer" hidden>Réessayer</button>
+    <a class="bouton" id="secours" href="https://hitster-to-apple-music.pages.dev/play" target="_blank" rel="noopener" hidden>Ouvrir Hitster4All et rescanner la carte</a>
+    <div id="commandes">
+      <button class="principal geant" id="ecouter" hidden>Écouter</button>
+      <div class="duo">
+        <button id="pause">Pause</button>
+        <button id="reecouter">Réécouter</button>
+      </div>
+      <button id="entier">Écouter en entier</button>
+      <button id="reveler" aria-describedby="aideReveler"><span>Révéler</span><small id="aideReveler">Maintenir appuyé</small></button>
+    </div>
+    <button id="suivanteBas" data-action="scanner">Carte suivante</button>
+  </section>
+</main>
+
+<div id="compte" role="alertdialog" aria-labelledby="consigne" hidden>
+  <p id="consigne">Retourne ton téléphone</p>
+  <strong id="secondes">5</strong>
+  <a class="bouton principal geant" id="ouvrirDeezer" target="_blank" hidden>Ouvrir Deezer</a>
+  <button id="annulerCompte">Annuler</button>
+</div>
+
+<audio id="audio" preload="auto"></audio>
+<script src="vendor/jsQR.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
