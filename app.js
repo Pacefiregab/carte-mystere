@@ -6,6 +6,12 @@ const $ = (id) => document.getElementById(id);
 const audio = $('audio'), video = $('video');
 const EDITIONS = { aaaa0067: { fichier: 'data/aaaa0067.json', max: 420 } };
 const EDITION_SAISIE = 'aaaa0067'; // la saisie du numéro ne précise pas l'édition
+// Pour l'écoute en entier seulement : l'extrait vient toujours de Deezer, sans compte.
+const SERVICES = {
+  deezer: { nom: 'Deezer', liste: 'cartes', lien: (id) => `https://www.deezer.com/track/${id}` },
+  spotify: { nom: 'Spotify', liste: 'spotify', lien: (id) => `https://open.spotify.com/track/${id}` },
+  youtube: { nom: 'YouTube Music', liste: 'youtube', lien: (id) => `https://music.youtube.com/watch?v=${id}` },
+};
 const DUREE_LIEN = 12 * 60 * 1000; // le lien d'un extrait expire après environ 15 min
 const APPUI = 800;
 
@@ -21,6 +27,14 @@ function majPartie(v) {
   try { sessionStorage.setItem('partie', JSON.stringify(partie)); } catch { /* idem */ }
 }
 
+let service = 'deezer'; // choix gardé d'une partie à l'autre
+try { service = localStorage.getItem('service') ?? service; } catch { /* idem */ }
+if (!Object.hasOwn(SERVICES, service)) service = 'deezer';
+document.querySelectorAll('[name=service]').forEach((b) => {
+  b.checked = b.value === service;
+  b.onchange = () => { service = b.value; try { localStorage.setItem('service', service); } catch { /* idem */ } };
+});
+
 function montrer(vue) {
   for (const id of ['accueil', 'scan', 'saisie', 'ecoute']) $(id).hidden = id !== vue;
   scrollTo(0, 0);
@@ -33,9 +47,9 @@ async function idDeezer(edition, carte) {
     let r;
     try { r = await fetch(EDITIONS[edition].fichier, { signal: AbortSignal.timeout?.(10000) }); } catch { throw new Probleme('Pas de connexion'); }
     if (!r.ok) throw new Probleme('Les données du jeu sont indisponibles');
-    donnees[edition] = (await r.json()).cartes;
+    donnees[edition] = await r.json();
   }
-  const id = donnees[edition][carte];
+  const id = donnees[edition].cartes[carte];
   if (!id) throw new Probleme('Extrait indisponible', { secours: true });
   return id;
 }
@@ -150,6 +164,7 @@ function rafraichir() {
   $('pause').disabled = !extraitCharge() || audio.ended;
   $('reecouter').disabled = !infos?.preview;
   $('entier').disabled = !infos;
+  $('avecService').textContent = `avec ${SERVICES[service].nom}`;
   $('reveler').disabled = !infos;
   $('reveler').hidden = !!partie?.revelee;
   $('suivanteHaut').hidden = !partie?.retour;
@@ -222,26 +237,27 @@ reveler.addEventListener('keyup', finAppui);
 let minuteur;
 $('entier').onclick = () => {
   audio.pause();
-  const direct = partie.revelee;
-  const onglet = window.open(`deezer.html?id=${infos.id}${direct ? '&direct' : ''}`, '_blank');
+  const direct = partie.revelee, s = SERVICES[service], id = donnees[partie.edition][s.liste][partie.carte];
+  const onglet = window.open(`ouvrir.html?service=${service}&id=${id}${direct ? '&direct' : ''}`, '_blank');
   if (onglet) { majPartie({ retour: true }); rafraichir(); scrollTo(0, 0); return; }
   // Onglet bloqué : compte à rebours ici, puis un bouton à toucher.
   let reste = direct ? 0 : 5;
-  const bouton = $('ouvrirDeezer');
+  const bouton = $('ouvrirService');
+  bouton.textContent = `Ouvrir ${s.nom}`;
   const afficher = () => {
     $('secondes').textContent = reste || '';
     $('secondes').hidden = reste === 0;
     bouton.hidden = reste > 0;
     if (reste === 0) { clearInterval(minuteur); bouton.focus(); }
   };
-  bouton.href = `https://www.deezer.com/track/${infos.id}`;
+  bouton.href = s.lien(id);
   $('compte').hidden = false;
   $('annulerCompte').focus();
   clearInterval(minuteur);
   if (reste) minuteur = setInterval(() => { reste--; afficher(); }, 1000);
   afficher();
 };
-$('ouvrirDeezer').onclick = () => { $('compte').hidden = true; majPartie({ retour: true }); rafraichir(); };
+$('ouvrirService').onclick = () => { $('compte').hidden = true; majPartie({ retour: true }); rafraichir(); };
 $('annulerCompte').onclick = () => { clearInterval(minuteur); $('compte').hidden = true; $('entier').focus(); };
 
 // ---------- Scan ----------

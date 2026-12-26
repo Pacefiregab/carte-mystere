@@ -23,6 +23,12 @@
     <p>Scanne une carte, écoute, devine.</p>
     <button class="principal geant" data-action="scanner">Scanner</button>
     <button class="lien" data-action="saisir">Saisir le numéro</button>
+    <fieldset id="services">
+      <legend>Écouter en entier avec</legend>
+      <label><input type="radio" name="service" value="deezer" checked><span>Deezer</span></label>
+      <label><input type="radio" name="service" value="spotify"><span>Spotify</span></label>
+      <label><input type="radio" name="service" value="youtube"><span>YouTube Music</span></label>
+    </fieldset>
   </section>
 
   <section id="scan" hidden>
@@ -60,7 +66,7 @@
         <button id="pause">Pause</button>
         <button id="reecouter">Réécouter</button>
       </div>
-      <button id="entier">Écouter en entier</button>
+      <button id="entier">Écouter en entier<small id="avecService"></small></button>
       <button id="reveler" aria-describedby="aideReveler"><span>Révéler</span><small id="aideReveler">Maintenir appuyé</small></button>
     </div>
     <button id="suivanteBas" data-action="scanner">Carte suivante</button>
@@ -70,7 +76,7 @@
 <div id="compte" role="alertdialog" aria-labelledby="consigne" hidden>
   <p id="consigne">Retourne ton téléphone</p>
   <strong id="secondes">5</strong>
-  <a class="bouton principal geant" id="ouvrirDeezer" target="_blank" hidden>Ouvrir Deezer</a>
+  <a class="bouton principal geant" id="ouvrirService" target="_blank" rel="noopener" hidden></a>
   <button id="annulerCompte">Annuler</button>
 </div>
 

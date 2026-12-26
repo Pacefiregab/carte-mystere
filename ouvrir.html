@@ -9,7 +9,7 @@
 <title>Carte Mystère</title>
 </head>
 <body>
-<!-- Onglet ouvert pendant le toucher, pour ne pas être bloqué. Il part vers Deezer après le compte à rebours. -->
+<!-- Onglet ouvert pendant le toucher, pour ne pas être bloqué. Il part vers le service choisi après le compte à rebours. -->
 <div id="compte" role="alertdialog" aria-labelledby="consigne">
   <p id="consigne">Retourne ton téléphone</p>
   <strong id="secondes"></strong>
@@ -17,19 +17,26 @@
 </div>
 <script>
 'use strict';
-const p = new URLSearchParams(location.search), id = p.get('id');
+const p = new URLSearchParams(location.search), id = p.get('id') ?? '';
+const SERVICES = {
+  deezer: ['Deezer', /^\d+$/, 'https://www.deezer.com/track/'],
+  spotify: ['Spotify', /^[A-Za-z0-9]{22}$/, 'https://open.spotify.com/track/'],
+  youtube: ['YouTube Music', /^[\w-]{11}$/, 'https://music.youtube.com/watch?v='],
+};
+const service = p.get('service') ?? '';
+const [nom, format, adresse] = Object.hasOwn(SERVICES, service) ? SERVICES[service] : [];
 let reste = p.has('direct') ? 0 : 5, minuterie;
 document.getElementById('annuler').onclick = () => { clearTimeout(minuterie); window.close(); };
 function etape() {
   document.getElementById('secondes').textContent = reste || '';
   if (reste-- > 0) { minuterie = setTimeout(etape, 1000); return; }
-  document.getElementById('consigne').textContent = 'Ouverture de Deezer…';
+  document.getElementById('consigne').textContent = `Ouverture de ${nom}…`;
   document.getElementById('annuler').textContent = 'Fermer cet onglet';
   // Si l'appli s'est ouverte, cet onglet ne sert plus à rien au retour.
   document.addEventListener('visibilitychange', () => { if (!document.hidden) window.close(); });
-  location.replace(`https://www.deezer.com/track/${id}`);
+  location.replace(adresse + id);
 }
-if (/^\d+$/.test(id ?? '')) etape(); else location.replace('./');
+if (format?.test(id)) etape(); else location.replace('./');
 </script>
 </body>
 </html>
