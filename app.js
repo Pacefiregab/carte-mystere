@@ -37,6 +37,8 @@ document.querySelectorAll('[name=service]').forEach((b) => {
 
 function montrer(vue) {
   for (const id of ['accueil', 'scan', 'saisie', 'ecoute']) $(id).hidden = id !== vue;
+  $('reprendre').hidden = !partie;
+  if (partie) $('reprendre').textContent = `Revenir à la carte ${partie.carte}`;
   scrollTo(0, 0);
 }
 
@@ -94,7 +96,7 @@ function ecranVerrouille() {
 let infos = null;     // réponse de Deezer pour la carte en cours, jamais écrite dans la page avant la révélation
 let lienObtenu = 0;   // heure à laquelle Deezer a donné le lien de l'extrait
 let demande = 0;      // augmente à chaque changement : les réponses tardives sont ignorées
-const extraitCharge = () => audio.src.startsWith('http');
+const extraitCharge = () => !!infos?.preview && audio.src === infos.preview; // celui de cette carte, pas de la précédente
 
 function arreter() {
   demande++;
@@ -367,7 +369,8 @@ $('formulaire').onsubmit = (e) => {
 };
 
 // ---------- Navigation ----------
-const actions = { scanner, saisir: () => saisir(), accueil: () => { arreter(); majPartie(null); montrer('accueil'); } };
+const actions = { scanner, saisir: () => saisir(), reprendre,
+  accueil: () => { arreter(); montrer('accueil'); } }; // la carte en cours est gardée
 document.querySelectorAll('[data-action]').forEach((b) => { b.onclick = () => actions[b.dataset.action](); });
 
 document.addEventListener('visibilitychange', () => {
@@ -375,11 +378,13 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden && flux) { arreter(); montrer('accueil'); }
 });
 
-// Reprise : même carte, toujours cachée ou déjà révélée. Le son attend un toucher.
-if (partie && Object.hasOwn(EDITIONS, partie.edition) && partie.carte) {
+// Même carte, toujours cachée ou déjà révélée, après un rechargement ou un passage par l'accueil.
+// Le son attend un toucher.
+async function reprendre() {
   afficherCarte();
-  charger().then((ok) => {
-    if (infos && partie?.revelee) afficherReponse();
-    if (ok) $('ecouter').hidden = !!partie.retour;
-  });
-} else idDeezer(EDITION_SAISIE, 1).catch(() => { /* redemandé à la première carte */ });
+  const ok = infos?.preview ? true : await charger();
+  if (infos && partie.revelee) afficherReponse();
+  if (ok && !extraitCharge()) $('ecouter').hidden = !!partie.retour;
+}
+if (partie && Object.hasOwn(EDITIONS, partie.edition) && partie.carte) reprendre();
+else idDeezer(EDITION_SAISIE, 1).catch(() => { /* redemandé à la première carte */ });
